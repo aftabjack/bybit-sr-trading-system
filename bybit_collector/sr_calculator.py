@@ -53,7 +53,7 @@ TIMEFRAME_CONFIGS = {
     '5': ZoneConfig(
         timeframe='5',
         n_clusters=10,           # More clusters for intraday
-        lookback_candles=2000,   # Last ~7 days
+        lookback_candles=10000,  # All available data (~35 days)
         zone_width_pct=calculate_zone_width(5),  # 0.01%
         min_touches=5,
         max_levels=5
@@ -61,7 +61,7 @@ TIMEFRAME_CONFIGS = {
     '60': ZoneConfig(
         timeframe='60',
         n_clusters=6,            # Fewer major levels
-        lookback_candles=3000,   # Last ~4-6 months
+        lookback_candles=10000,  # All available data (~7 months)
         zone_width_pct=calculate_zone_width(60),  # 0.12%
         min_touches=5,
         max_levels=5
@@ -69,7 +69,7 @@ TIMEFRAME_CONFIGS = {
     '240': ZoneConfig(
         timeframe='240',
         n_clusters=5,            # Major levels for 4H
-        lookback_candles=3000,   # Last ~12 months
+        lookback_candles=10000,  # All available data (~2.7 years)
         zone_width_pct=calculate_zone_width(240),  # 0.48%
         min_touches=3,           # Lower threshold for longer timeframes
         max_levels=5
@@ -77,7 +77,7 @@ TIMEFRAME_CONFIGS = {
     '1440': ZoneConfig(
         timeframe='1440',
         n_clusters=4,            # Major levels for Daily
-        lookback_candles=3000,   # Last ~8 years
+        lookback_candles=10000,  # All available data (~27 years)
         zone_width_pct=calculate_zone_width(1440),  # 0.5% (max)
         min_touches=3,
         max_levels=5
