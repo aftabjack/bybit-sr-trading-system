@@ -20,11 +20,32 @@ class ZoneConfig:
     timeframe: str = '1h'              # '5', '60' (minutes)
     n_clusters: int = 6                # Number of clusters
     lookback_candles: int = 3000       # Recent candles to use
-    zone_width_pct: float = 0.6        # Zone width as percentage
+    zone_width_pct: float = 0.6        # Zone width as percentage (can be auto-calculated)
     min_touches: int = 5               # Min touches to consider valid
     max_levels: int = 5                # Max S/R levels to return
     use_volume_weighting: bool = True  # Weight recent data more
     filter_by_strength: bool = True    # Rank by touches
+
+
+def calculate_zone_width(interval_minutes: int) -> float:
+    """
+    Calculate zone width based on interval
+    Formula: 0.002% per minute, max 0.5%
+
+    Examples:
+        5 min  -> 0.01% (5 * 0.002)
+        60 min -> 0.12% (60 * 0.002)
+        240 min -> 0.48% (240 * 0.002)
+        1440 min -> 0.5% (max cap)
+
+    Args:
+        interval_minutes: Candle interval in minutes
+
+    Returns:
+        Zone width as percentage (e.g., 0.12 for 0.12%)
+    """
+    width = interval_minutes * 0.002
+    return min(width, 0.5)  # Cap at 0.5%
 
 
 # Pre-configured settings for different timeframes
@@ -33,7 +54,7 @@ TIMEFRAME_CONFIGS = {
         timeframe='5',
         n_clusters=10,           # More clusters for intraday
         lookback_candles=2000,   # Last ~7 days
-        zone_width_pct=0.45,     # Tighter zones
+        zone_width_pct=calculate_zone_width(5),  # 0.01%
         min_touches=5,
         max_levels=5
     ),
@@ -41,8 +62,24 @@ TIMEFRAME_CONFIGS = {
         timeframe='60',
         n_clusters=6,            # Fewer major levels
         lookback_candles=3000,   # Last ~4-6 months
-        zone_width_pct=0.6,      # Wider for volatility
+        zone_width_pct=calculate_zone_width(60),  # 0.12%
         min_touches=5,
+        max_levels=5
+    ),
+    '240': ZoneConfig(
+        timeframe='240',
+        n_clusters=5,            # Major levels for 4H
+        lookback_candles=3000,   # Last ~12 months
+        zone_width_pct=calculate_zone_width(240),  # 0.48%
+        min_touches=3,           # Lower threshold for longer timeframes
+        max_levels=5
+    ),
+    '1440': ZoneConfig(
+        timeframe='1440',
+        n_clusters=4,            # Major levels for Daily
+        lookback_candles=3000,   # Last ~8 years
+        zone_width_pct=calculate_zone_width(1440),  # 0.5% (max)
+        min_touches=3,
         max_levels=5
     )
 }
